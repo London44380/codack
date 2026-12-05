@@ -15,6 +15,10 @@ TCP listeners on `127.0.0.1`) — never a real external host. See
 
 ## What it does
 
+Complements [SecretFind](https://forgejo.london.li/London088/SecretFind): beyond
+sensitive-file checks, it mirrors the served site (HTML/CSS/JS, source maps) and
+flags browsable `.git`/`.svn`/`.hg` repositories without ever dumping them.
+
 Three complementary actions, picked automatically from the target or forced
 with `-m`:
 
