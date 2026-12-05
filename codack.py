@@ -319,13 +319,13 @@ def mode_mirror(args, scheme, host, port, base_path):
             continue
         if not allowed(url):
             if args.verbose:
-                print(f"  {C.GREY}skip (robots.txt): {url}{C.RESET}")
+                print(f"  {C.GREY}skip (robots.txt): {clean(url)}{C.RESET}")
             continue
         seen_pages.add(url)
         r, parts = fetch(url)
         if r["error"] or r["status"] != 200:
             if args.verbose:
-                print(f"  {C.GREY}{url} -> {r['status'] or r['error']}{C.RESET}")
+                print(f"  {C.GREY}{clean(url)} -> {r['status'] or r['error']}{C.RESET}")
             if args.delay:
                 time.sleep(args.delay)
             continue
@@ -333,7 +333,7 @@ def mode_mirror(args, scheme, host, port, base_path):
         if dest is None:
             continue
         saved.append(dest)
-        print(f"  {C.WHITE1}page{C.RESET}   {C.BOLD}{url:<60}{C.RESET} "
+        print(f"  {C.WHITE1}page{C.RESET}   {C.BOLD}{clean(url):<60}{C.RESET} "
               f"{C.GREY}{r['size']:>8} bytes{C.RESET}{trunc_note(r)}")
 
         text = r["body"].decode("utf-8", "replace")
@@ -364,7 +364,7 @@ def mode_mirror(args, scheme, host, port, base_path):
                     continue
                 adest, asize, asset_url, atrunc, map_url = res
                 saved.append(adest)
-                print(f"  {C.ORANGE1}asset{C.RESET}  {C.BOLD}{asset_url:<60}{C.RESET} "
+                print(f"  {C.ORANGE1}asset{C.RESET}  {C.BOLD}{clean(asset_url):<60}{C.RESET} "
                       f"{C.GREY}{asize:>8} bytes{C.RESET}"
                       f"{trunc_note({'truncated': atrunc})}")
                 if map_url and map_url not in seen_assets:
@@ -380,7 +380,7 @@ def mode_mirror(args, scheme, host, port, base_path):
                     if mdest is None:
                         continue
                     saved.append(mdest)
-                    print(f"  {C.ORANGE2}map{C.RESET}    {C.BOLD}{map_url:<60}{C.RESET} "
+                    print(f"  {C.ORANGE2}map{C.RESET}    {C.BOLD}{clean(map_url):<60}{C.RESET} "
                           f"{C.GREY}{mr['size']:>8} bytes{C.RESET}{trunc_note(mr)} "
                           f"{C.CYAN}(source map — may expose original source){C.RESET}")
 
@@ -394,9 +394,9 @@ def mode_mirror(args, scheme, host, port, base_path):
                     continue
                 if nparts.scheme not in ("http", "https"):
                     continue
-                clean = urlunsplit((nparts.scheme, nparts.netloc, nparts.path, "", ""))
-                if clean not in seen_pages:
-                    queue.append((clean, depth + 1))
+                nxt = urlunsplit((nparts.scheme, nparts.netloc, nparts.path, "", ""))
+                if nxt not in seen_pages:
+                    queue.append((nxt, depth + 1))
 
         if args.delay:
             time.sleep(args.delay)
