@@ -43,6 +43,11 @@ from urllib.parse import urlsplit, urljoin, urlunsplit
 # keeps a few functional colors (green=ok/found, red=exposed/error,
 # cyan=info, grey=dim) so results stay readable.
 # ----------------------------------------------------------------------------
+
+def clean(s):
+    return "".join(ch if ch.isprintable() else "?" for ch in str(s))
+
+
 class C:
     RESET    = "\033[0m"
     BOLD     = "\033[1m"
@@ -141,7 +146,7 @@ def http_get(scheme, host, port, path, timeout, insecure, max_bytes=65536,
         return {"status": resp.status, "size": size, "body": body, "error": None,
                 "truncated": truncated, "headers": dict(resp.getheaders())}
     except Exception as exc:
-        return {"status": None, "size": 0, "body": b"", "error": str(exc),
+        return {"status": None, "size": 0, "body": b"", "error": clean(exc),
                 "truncated": False, "headers": {}}
     finally:
         if conn:
@@ -257,7 +262,13 @@ def save_asset(outdir, host, path, data):
     rel = path.lstrip("/") or "index.html"
     if rel.endswith("/"):
         rel += "index.html"
+    if any(seg in ("..", ".") for seg in rel.split("/")):
+        rel = "/".join(s for s in rel.split("/") if s not in ("..", "."))
+        rel = rel or "index.html"
     dest = os.path.join(outdir, host, rel)
+    root = os.path.realpath(outdir)
+    if os.path.commonpath([os.path.realpath(dest), root]) != root:
+        raise ValueError("refusing to write outside output directory")
     os.makedirs(os.path.dirname(dest), exist_ok=True)
     with open(dest, "wb") as f:
         f.write(data)
@@ -349,6 +360,9 @@ def mode_mirror(args, scheme, host, port, base_path):
                     extra_maps.append(map_url)
             for map_url in extra_maps:
                 seen_assets.add(map_url)
+                mu = urlsplit(map_url)
+                if mu.scheme not in ("http", "https") or (mu.hostname != host and not args.all_hosts):
+                    continue
                 mr, mparts = fetch(map_url)
                 if not mr["error"] and mr["status"] == 200:
                     mdest = save_asset(args.output, host, mparts.path, mr["body"])
@@ -428,7 +442,7 @@ def tcp_probe(host, port, timeout, grab_banner):
                 try:
                     s.settimeout(min(timeout, 1.5))
                     data = s.recv(128)
-                    banner = data.decode("utf-8", "replace").strip().replace("\r", " ").replace("\n", " ")
+                    banner = clean(data.decode("utf-8", "replace").strip())
                 except Exception:
                     pass
             return {"port": port, "open": True, "banner": banner}
