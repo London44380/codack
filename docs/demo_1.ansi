@@ -1,0 +1,17 @@
+[38;5;208m[1m  ____ ___  ____    _    ____ _  __[0m
+[38;5;255m[1m / ___/ _ \|  _ \  / \  / ___| |/ /[0m
+[38;5;202m[1m| |  | | | | | | |/ _ \| |   | ' /[0m
+[38;5;250m[1m| |__| |_| | |_| / ___ \ |___| . \[0m
+[38;5;208m[1m \____\___/|____/_/   \_\____|_|\_\[0m
+[38;5;245m      website/host source-exposure scanner & mirror  ·  authorized use only[0m
+
+[38;5;245mAuthorized use only — scan/mirror only hosts/sites you own or have permission to test.[0m
+
+[38;5;245mProbing 77 known leak paths on http://127.0.0.1:8000/ (timeout 4.0s, 16 workers)…[0m
+
+  [38;5;208m[1mfound  [0m[1m/.env                                   [0m [38;5;245m      13 bytes[0m
+  [38;5;196m[1mEXPOSED[0m [1m/.git/HEAD                              [0m [38;5;245m      21 bytes[0m
+      [38;5;196m→ a git repository looks browsable here — treat the whole working tree/history as leaked.[0m
+
+[38;5;245m2 exposed path(s) out of 77 probed.[0m
+[38;5;245mRemediation: remove/deny-serve these paths (nginx/Apache rule or move them out of the web root) — don't rely on obscurity.[0m

@@ -1,0 +1,18 @@
+[38;5;208m[1m  ____ ___  ____    _    ____ _  __[0m
+[38;5;255m[1m / ___/ _ \|  _ \  / \  / ___| |/ /[0m
+[38;5;202m[1m| |  | | | | | | |/ _ \| |   | ' /[0m
+[38;5;250m[1m| |__| |_| | |_| / ___ \ |___| . \[0m
+[38;5;208m[1m \____\___/|____/_/   \_\____|_|\_\[0m
+[38;5;245m      website/host source-exposure scanner & mirror  ·  authorized use only[0m
+
+[38;5;245mAuthorized use only — scan/mirror only hosts/sites you own or have permission to test.[0m
+
+[38;5;245mProbing 4 custom-range ports on 127.0.0.1 (timeout 4.0s, 16 workers)…[0m
+
+  [38;5;46m2222  open  [38;5;255mssh-alt       [0m  [38;5;245mSSH-2.0-OpenSSH_9.9 (demo)[0m
+  [38;5;46m3690  open  [38;5;255msvn           [0m
+  [38;5;46m8000  open  [38;5;255mhttp-dev      [0m
+  [38;5;46m9418  open  [38;5;255mgit-daemon    [0m
+
+[38;5;245m4 open port(s) out of 4 probed in 1.5s.[0m
+[38;5;51m→ try: codack.py http://127.0.0.1:8000 -m both[0m
