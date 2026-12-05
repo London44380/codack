@@ -251,7 +251,7 @@ def trunc_note(r):
     return ""
 
 
-def save_asset(outdir, host, path, data):
+def _save_asset(outdir, host, path, data):
     # host can come from a URL found inside a crawled page (--all-hosts);
     # a page can embed e.g. <script src="http://../evil.js"> or "//../x.css",
     # whose urlsplit().hostname is literally "..". Used as-is in the join
@@ -263,7 +263,7 @@ def save_asset(outdir, host, path, data):
     if rel.endswith("/"):
         rel += "index.html"
     if any(seg in ("..", ".") for seg in rel.split("/")):
-        rel = "/".join(s for s in rel.split("/") if s not in ("..", "."))
+        rel = "/".join(s for s in rel.split("/") if s not in ("", "..", "."))
         rel = rel or "index.html"
     dest = os.path.join(outdir, host, rel)
     root = os.path.realpath(outdir)
@@ -273,6 +273,13 @@ def save_asset(outdir, host, path, data):
     with open(dest, "wb") as f:
         f.write(data)
     return dest
+
+
+def save_asset(outdir, host, path, data):
+    try:
+        return _save_asset(outdir, host, path, data)
+    except (ValueError, OSError):
+        return None
 
 
 def mode_mirror(args, scheme, host, port, base_path):
@@ -323,6 +330,8 @@ def mode_mirror(args, scheme, host, port, base_path):
                 time.sleep(args.delay)
             continue
         dest = save_asset(args.output, host, parts.path, r["body"])
+        if dest is None:
+            continue
         saved.append(dest)
         print(f"  {C.WHITE1}page{C.RESET}   {C.BOLD}{url:<60}{C.RESET} "
               f"{C.GREY}{r['size']:>8} bytes{C.RESET}{trunc_note(r)}")
@@ -338,6 +347,8 @@ def mode_mirror(args, scheme, host, port, base_path):
             if ar["error"] or ar["status"] != 200:
                 return None
             adest = save_asset(args.output, au.hostname or host, aparts.path, ar["body"])
+            if adest is None:
+                return None
             sm = SOURCEMAP_RE.search(ar["body"].decode("utf-8", "replace")[-2000:])
             return (adest, ar["size"], asset_url, ar["truncated"],
                     (urljoin(asset_url, sm.group(1)) if sm else None))
@@ -366,6 +377,8 @@ def mode_mirror(args, scheme, host, port, base_path):
                 mr, mparts = fetch(map_url)
                 if not mr["error"] and mr["status"] == 200:
                     mdest = save_asset(args.output, host, mparts.path, mr["body"])
+                    if mdest is None:
+                        continue
                     saved.append(mdest)
                     print(f"  {C.ORANGE2}map{C.RESET}    {C.BOLD}{map_url:<60}{C.RESET} "
                           f"{C.GREY}{mr['size']:>8} bytes{C.RESET}{trunc_note(mr)} "
